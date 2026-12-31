@@ -15,6 +15,8 @@ export const OUTLET = {
  * screen; these only seed the data store the first time the app runs.
  */
 export const DEFAULT_PRICING: Pricing = {
+  /** GST is off until an admin turns it on. */
+  taxEnabled: false,
   /** Percentages. GST differs by how the bill is settled. */
   taxRateCash: 8.5,
   taxRateCard: 5,

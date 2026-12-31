@@ -72,8 +72,12 @@ export default function PaymentReceivedModal({
         </p>
         <SegmentedControl options={OPTIONS} value={method} onChange={setMethod} />
         <div className="space-y-1.5 rounded-xl bg-surface-2 p-3">
-          <KeyValue label={`GST (${totals.taxRate}% · ${PAYMENT_LABEL[method]})`} value={currency(totals.tax)} />
-          <div className="my-1 border-t border-dashed border-line-strong" />
+          {totals.taxRate > 0 ? (
+            <>
+              <KeyValue label={`GST (${totals.taxRate}% · ${PAYMENT_LABEL[method]})`} value={currency(totals.tax)} />
+              <div className="my-1 border-t border-dashed border-line-strong" />
+            </>
+          ) : null}
           <KeyValue label="Amount received" value={currency(totals.total)} strong />
         </div>
         {error ? (

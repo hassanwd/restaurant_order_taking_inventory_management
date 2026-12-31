@@ -280,9 +280,11 @@ export default function CheckoutScreen({ tables }: { tables: DiningTable[] }) {
                 onChange={setChoice}
                 className="mt-4"
               />
-              <p className="mt-2 text-[11px] text-fg-subtle">
-                GST for {payOnDelivery ? "COD (cash)" : `${PAYMENT_LABEL[method].toLowerCase()} payments`}: {totals.taxRate}%
-              </p>
+              {totals.taxRate > 0 ? (
+                <p className="mt-2 text-[11px] text-fg-subtle">
+                  GST for {payOnDelivery ? "COD (cash)" : `${PAYMENT_LABEL[method].toLowerCase()} payments`}: {totals.taxRate}%
+                </p>
+              ) : null}
 
               {payOnDelivery ? (
                 <p className="mt-5 rounded-xl bg-info-soft px-3 py-2.5 text-xs font-medium text-info">
@@ -325,10 +327,12 @@ export default function CheckoutScreen({ tables }: { tables: DiningTable[] }) {
               {totals.deliveryFee > 0 ? (
                 <KeyValue label="Parcel fee" value={currency(totals.deliveryFee)} />
               ) : null}
-              <KeyValue label={`GST (${totals.taxRate}%)`} value={currency(totals.tax)} />
+              {totals.taxRate > 0 ? (
+                <KeyValue label={`GST (${totals.taxRate}%)`} value={currency(totals.tax)} />
+              ) : null}
               <div className="my-2 border-t border-dashed border-line-strong" />
               <KeyValue label={showPayment ? "Amount due" : payOnDelivery ? "Due on delivery" : "Bill total"} value={currency(totals.total)} strong />
-              {!showPayment ? (
+              {!showPayment && totals.taxRate > 0 ? (
                 <p className="text-[10px] text-fg-subtle">
                   GST shown at the cash rate — it is finalised when the payment is received.
                 </p>

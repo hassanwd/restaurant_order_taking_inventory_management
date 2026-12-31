@@ -174,6 +174,8 @@ export interface Order {
 
 /** Tax / charge configuration — edited by admins on the billing screen. */
 export interface Pricing {
+  /** Whether GST is added to bills. Absent on older saved settings (= off). */
+  taxEnabled?: boolean;
   /** GST applied when the bill is settled in cash (percent). */
   taxRateCash: number;
   /** GST applied when the bill is settled by card (percent). */

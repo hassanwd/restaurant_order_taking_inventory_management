@@ -14,8 +14,11 @@ export interface TotalsInput {
   tip?: number;
 }
 
-export const taxRateFor = (pricing: Pricing, method: PaymentMethod | null | undefined) =>
-  method === "card" ? pricing.taxRateCard : pricing.taxRateCash;
+/** 0 when GST is switched off, so no tax is added and screens hide the GST line. */
+export const taxRateFor = (pricing: Pricing, method: PaymentMethod | null | undefined) => {
+  if (!pricing.taxEnabled) return 0;
+  return method === "card" ? pricing.taxRateCard : pricing.taxRateCash;
+};
 
 /**
  * Single source of truth for order maths — used by the cart, the checkout screen,

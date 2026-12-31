@@ -52,7 +52,7 @@ export default function Receipt({ order, table }: { order: Order; table?: Dining
         <p className="text-[10px] uppercase tracking-[0.2em]">{OUTLET.tagline}</p>
         <p className="mt-2 text-[10px]">{OUTLET.address}</p>
         <p className="text-[10px]">Tel {OUTLET.phone}</p>
-        <p className="text-[10px]">Tax ID {OUTLET.taxId}</p>
+        {order.totals.taxRate > 0 ? <p className="text-[10px]">Tax ID {OUTLET.taxId}</p> : null}
       </header>
 
       <Divider solid />
@@ -133,7 +133,9 @@ export default function Receipt({ order, table }: { order: Order; table?: Dining
         {order.totals.deliveryFee > 0 ? (
           <Row label="Parcel fee" value={currency(order.totals.deliveryFee)} />
         ) : null}
-        <Row label={`GST (${order.totals.taxRate}%)`} value={currency(order.totals.tax)} />
+        {order.totals.taxRate > 0 ? (
+          <Row label={`GST (${order.totals.taxRate}%)`} value={currency(order.totals.tax)} />
+        ) : null}
         {order.totals.tip > 0 ? <Row label="Tip" value={currency(order.totals.tip)} /> : null}
       </div>
 

@@ -27,6 +27,9 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
 
   const report = await buildBillingRange(from, to, user.role);
 
+  // Past bills keep their GST, so these columns follow the data rather than the current setting.
+  const showTax = report.tax > 0;
+
   const presets = [
     { label: "Today", from: today, to: today },
     { label: "Last 7 days", from: day(new Date(now.getTime() - 6 * DAY)), to: today },
@@ -39,7 +42,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
         <div>
           <h2 className="text-xl font-bold tracking-tight text-fg">Billing &amp; sales records</h2>
           <p className="text-xs text-fg-muted">
-            Every bill with its GST, payment method and who took it. {from === to ? from : `${from} → ${to}`}
+            Every bill with its payment method and who took it. {from === to ? from : `${from} → ${to}`}
           </p>
         </div>
         <Link
@@ -97,7 +100,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Billed" value={currency(report.billed)} sub={`${report.bills.length} bills · avg ${currency(report.averageTicket)}`} icon={Receipt} tone="accent" />
         <StatTile label="Collected" value={currency(report.collected)} sub={`${currency(report.outstanding)} still unpaid`} icon={Wallet} tone="dark" />
-        <StatTile label="GST collected" value={currency(report.tax)} sub={`Cash ${currency(report.byMethod.cash.tax)} · Card ${currency(report.byMethod.card.tax)}`} icon={Percent} />
+        {showTax ? <StatTile label="GST collected" value={currency(report.tax)} sub={`Cash ${currency(report.byMethod.cash.tax)} · Card ${currency(report.byMethod.card.tax)}`} icon={Percent} /> : null}
         <StatTile label="Refunds" value={currency(report.refunds)} sub={`Net sales ${currency(report.netSales)}`} icon={Undo2} tone="warning" />
       </section>
 
@@ -112,7 +115,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-fg">{PAYMENT_LABEL[method]}</p>
-                <p className="text-xs text-fg-muted">{bucket.count} bills · GST {currency(bucket.tax)}</p>
+                <p className="text-xs text-fg-muted">{bucket.count} bills{showTax ? ` · GST ${currency(bucket.tax)}` : ""}</p>
               </div>
               <span className="text-lg font-bold tabular-nums text-fg">{currency(bucket.amount)}</span>
             </Card>
@@ -145,7 +148,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
                 <th className="px-3 py-3 font-bold">Taken by</th>
                 <th className="px-3 py-3 font-bold">Payment</th>
                 <th className="px-3 py-3 text-right font-bold">Subtotal</th>
-                <th className="px-3 py-3 text-right font-bold">GST</th>
+                {showTax ? <th className="px-3 py-3 text-right font-bold">GST</th> : null}
                 <th className="px-5 py-3 text-right font-bold">Total</th>
               </tr>
             }
@@ -164,9 +167,11 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
                   {order.payment ? PAYMENT_LABEL[order.payment.method] : <span className="text-warning">Unpaid</span>}
                 </td>
                 <td className="px-3 py-3 text-right tabular-nums text-fg-muted">{currency(order.totals.subtotal)}</td>
-                <td className="px-3 py-3 text-right tabular-nums text-fg-muted">
-                  {currency(order.totals.tax)} <span className="text-[11px] text-fg-subtle">({order.totals.taxRate}%)</span>
-                </td>
+                {showTax ? (
+                  <td className="px-3 py-3 text-right tabular-nums text-fg-muted">
+                    {currency(order.totals.tax)} <span className="text-[11px] text-fg-subtle">({order.totals.taxRate}%)</span>
+                  </td>
+                ) : null}
                 <td className="px-5 py-3 text-right font-bold tabular-nums text-fg">{currency(order.totals.total)}</td>
               </tr>
             ))}

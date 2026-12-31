@@ -75,7 +75,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/billing",
     label: "Billing",
     icon: NAV_ICONS.billing,
-    description: "Sales records & GST",
+    description: "Sales records",
     permission: "billing.view",
     section: "manage",
     match: (pathname) => pathname.startsWith("/billing"),

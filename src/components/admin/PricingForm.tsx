@@ -19,6 +19,7 @@ export default function PricingForm({ pricing }: { pricing: Pricing }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { call, pending } = useServerAction();
+  const [taxEnabled, setTaxEnabled] = useState(pricing.taxEnabled ?? false);
   const [cash, setCash] = useState(String(pricing.taxRateCash));
   const [card, setCard] = useState(String(pricing.taxRateCard));
   const [service, setService] = useState(String(pricing.serviceChargeRate));
@@ -31,6 +32,7 @@ export default function PricingForm({ pricing }: { pricing: Pricing }) {
     setError(null);
     const result = await call(() =>
       updatePricingAction({
+        taxEnabled,
         taxRateCash: Number(cash),
         taxRateCard: Number(card),
         serviceChargeRate: Number(service),
@@ -50,12 +52,21 @@ export default function PricingForm({ pricing }: { pricing: Pricing }) {
         title="GST, service charge & discount"
         subtitle="GST is applied by how a bill is settled. Changes affect new bills only."
       />
+      <label className="mt-4 flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-fg">
+        <input
+          type="checkbox"
+          className="size-4 accent-accent"
+          checked={taxEnabled}
+          onChange={(e) => setTaxEnabled(e.target.checked)}
+        />
+        Add tax (GST) to bills
+      </label>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Field label="GST · cash (%)">
-          <Input type="number" min={0} max={50} step="0.1" inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} />
+          <Input type="number" min={0} max={50} step="0.1" inputMode="decimal" value={cash} disabled={!taxEnabled} onChange={(e) => setCash(e.target.value)} />
         </Field>
         <Field label="GST · card (%)">
-          <Input type="number" min={0} max={50} step="0.1" inputMode="decimal" value={card} onChange={(e) => setCard(e.target.value)} />
+          <Input type="number" min={0} max={50} step="0.1" inputMode="decimal" value={card} disabled={!taxEnabled} onChange={(e) => setCard(e.target.value)} />
         </Field>
         <Field label="Service charge (%)">
           <Input type="number" min={0} max={30} step="0.1" inputMode="decimal" value={service} onChange={(e) => setService(e.target.value)} />

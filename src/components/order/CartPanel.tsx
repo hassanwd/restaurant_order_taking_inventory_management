@@ -258,12 +258,16 @@ export default function CartPanel({ className }: { className?: string }) {
           {totals.deliveryFee > 0 ? (
             <KeyValue label="Parcel fee" value={currency(totals.deliveryFee)} />
           ) : null}
-          <KeyValue label={`GST (${totals.taxRate}%)`} value={currency(totals.tax)} />
+          {totals.taxRate > 0 ? (
+            <KeyValue label={`GST (${totals.taxRate}%)`} value={currency(totals.tax)} />
+          ) : null}
           <div className="my-2 border-t border-dashed border-line-strong" />
           <KeyValue label="Total" value={currency(totals.total)} strong />
-          <p className="text-[10px] text-fg-subtle">
-            GST shown at the cash rate — it is finalised when the bill is settled.
-          </p>
+          {totals.taxRate > 0 ? (
+            <p className="text-[10px] text-fg-subtle">
+              GST shown at the cash rate — it is finalised when the bill is settled.
+            </p>
+          ) : null}
         </div>
 
         {issues.length > 0 && cart.lines.length > 0 ? (

@@ -62,7 +62,7 @@ export default function SettleModal({
       open={open}
       onClose={onClose}
       title={`Settle ${order.code}`}
-      subtitle="Choose how the guest is paying — GST follows the payment method."
+      subtitle={pricing.taxEnabled ? "Choose how the guest is paying — GST follows the payment method." : "Choose how the guest is paying."}
       footer={
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm font-bold tabular-nums text-fg">{currency(totals.total)}</span>
@@ -99,7 +99,9 @@ export default function SettleModal({
           {totals.deliveryFee > 0 ? (
             <KeyValue label="Parcel fee" value={currency(totals.deliveryFee)} />
           ) : null}
-          <KeyValue label={`GST (${totals.taxRate}% · ${PAYMENT_LABEL[method]})`} value={currency(totals.tax)} />
+          {totals.taxRate > 0 ? (
+            <KeyValue label={`GST (${totals.taxRate}% · ${PAYMENT_LABEL[method]})`} value={currency(totals.tax)} />
+          ) : null}
           <div className="my-1 border-t border-dashed border-line-strong" />
           <KeyValue label="Amount due" value={currency(totals.total)} strong />
         </div>

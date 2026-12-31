@@ -80,7 +80,7 @@ deal) and reviews the cart. **Checkout** asks only what the order type needs —
 dine-in and takeaway; name, phone, location and order note for parcel.
 
 - **Dine-in and takeaway are paid first.** Checkout takes payment (cash or card, which selects the
-  GST rate) and only then places the order. The server refuses an unpaid dine-in or takeaway order.
+  GST rate when tax is switched on under Settings; it is off by default) and only then places the order. The server refuses an unpaid dine-in or takeaway order.
 - **Parcel offers COD or By Card at checkout.** *By Card* takes payment and places the order paid.
   *COD* (cash on delivery) places it unpaid.
 - **The Orders list moves an order Pending → Preparing → Ready** with the **Next step** button, one step

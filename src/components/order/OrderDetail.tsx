@@ -306,13 +306,15 @@ export default function OrderDetail({
               {order.totals.deliveryFee > 0 ? (
                 <KeyValue label="Parcel fee" value={currency(order.totals.deliveryFee)} />
               ) : null}
-              <KeyValue label={`GST (${order.totals.taxRate}%)`} value={currency(order.totals.tax)} />
+              {order.totals.taxRate > 0 ? (
+                <KeyValue label={`GST (${order.totals.taxRate}%)`} value={currency(order.totals.tax)} />
+              ) : null}
               {order.totals.tip > 0 ? (
                 <KeyValue label="Tip" value={currency(order.totals.tip)} />
               ) : null}
               <div className="my-2 border-t border-dashed border-line-strong" />
               <KeyValue label="Total" value={currency(order.totals.total)} strong />
-              {!order.payment && !closed ? (
+              {!order.payment && !closed && order.totals.taxRate > 0 ? (
                 <p className="text-[10px] text-fg-subtle">
                   GST is provisional (cash rate) until the bill is settled.
                 </p>

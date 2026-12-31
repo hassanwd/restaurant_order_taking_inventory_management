@@ -43,7 +43,7 @@ function Overview({ report }: { report: Report }) {
         <StatTile label="Orders placed" value={String(orders.placed)} sub={`${orders.completed} completed · ${orders.open} open`} icon={ReceiptText} tone="accent" />
         <StatTile label="Orders returned" value={String(orders.returned)} sub={`${currency(billing.refunds)} refunded`} icon={Undo2} tone="warning" />
         <StatTile label="Net sales" value={currency(billing.netSales)} sub={`${currency(billing.collected)} collected − refunds`} icon={Wallet} tone="dark" />
-        <StatTile label="GST collected" value={currency(billing.tax)} sub={`Average ticket ${currency(billing.averageTicket)}`} icon={Percent} />
+        {billing.tax > 0 ? <StatTile label="GST collected" value={currency(billing.tax)} sub={`Average ticket ${currency(billing.averageTicket)}`} icon={Percent} /> : null}
       </section>
 
       <Card className="p-5">
@@ -202,7 +202,7 @@ function BillingTab({ report }: { report: Report }) {
             <KeyValue label="Discounts" value={`− ${currency(billing.discounts)}`} />
             <KeyValue label="Service charges" value={currency(billing.serviceCharges)} />
             <KeyValue label="Parcel fees" value={currency(billing.parcelFees)} />
-            <KeyValue label="GST" value={currency(billing.tax)} />
+            {billing.tax > 0 ? <KeyValue label="GST" value={currency(billing.tax)} /> : null}
             <div className="my-2 border-t border-dashed border-line-strong" />
             <KeyValue label="Billed" value={currency(billing.billed)} strong />
             <KeyValue label="Collected" value={currency(billing.collected)} />
@@ -220,7 +220,7 @@ function BillingTab({ report }: { report: Report }) {
                 <div key={method} className="rounded-xl bg-surface-2 p-3">
                   <KeyValue label={PAYMENT_LABEL[method]} value={currency(billing.byMethod[method].amount)} strong />
                   <p className="mt-1 text-[11px] text-fg-subtle">
-                    {billing.byMethod[method].count} bills · GST {currency(billing.byMethod[method].tax)}
+                    {billing.byMethod[method].count} bills{billing.tax > 0 ? ` · GST ${currency(billing.byMethod[method].tax)}` : ""}
                   </p>
                 </div>
               ))}
@@ -263,7 +263,7 @@ function BillingTab({ report }: { report: Report }) {
                 <th className="px-5 py-3 font-bold">Bill</th>
                 <th className="px-3 py-3 font-bold">Taken by</th>
                 <th className="px-3 py-3 font-bold">Payment</th>
-                <th className="px-3 py-3 text-right font-bold">GST</th>
+                {billing.tax > 0 ? <th className="px-3 py-3 text-right font-bold">GST</th> : null}
                 <th className="px-5 py-3 text-right font-bold">Total</th>
               </tr>
             }
@@ -276,7 +276,7 @@ function BillingTab({ report }: { report: Report }) {
                 </td>
                 <td className="px-3 py-3 text-fg-muted">{order.cashier}</td>
                 <td className="px-3 py-3 text-fg-muted">{order.payment ? PAYMENT_LABEL[order.payment.method] : <span className="text-warning">Unpaid</span>}</td>
-                <td className="px-3 py-3 text-right tabular-nums text-fg-muted">{currency(order.totals.tax)}</td>
+                {billing.tax > 0 ? <td className="px-3 py-3 text-right tabular-nums text-fg-muted">{currency(order.totals.tax)}</td> : null}
                 <td className="px-5 py-3 text-right font-bold tabular-nums text-fg">{currency(order.totals.total)}</td>
               </tr>
             ))}

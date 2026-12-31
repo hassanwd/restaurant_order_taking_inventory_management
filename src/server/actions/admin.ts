@@ -361,6 +361,7 @@ export async function deleteDealAction(id: string): Promise<ActionResult> {
 /* -------------------------------------------------------------- pricing */
 
 const pricingSchema = z.object({
+  taxEnabled: z.boolean(),
   taxRateCash: z.number().min(0, "GST cannot be negative.").max(50, "GST must be 50% or less."),
   taxRateCard: z.number().min(0, "GST cannot be negative.").max(50, "GST must be 50% or less."),
   serviceChargeRate: z.number().min(0).max(30, "Service charge must be 30% or less."),
@@ -376,6 +377,7 @@ export async function updatePricingAction(
     const user = await authorize("pricing.manage");
     const data = parse(pricingSchema, input);
     const next: Pricing = {
+      taxEnabled: data.taxEnabled,
       taxRateCash: round2(data.taxRateCash),
       taxRateCard: round2(data.taxRateCard),
       serviceChargeRate: round2(data.serviceChargeRate),
@@ -389,7 +391,7 @@ export async function updatePricingAction(
         tx,
         user,
         "pricing.update",
-        `GST cash ${next.taxRateCash}% · card ${next.taxRateCard}% · service ${next.serviceChargeRate}% · discount ${next.discountPercent}% · parcel ${next.parcelFee}`,
+        `GST ${next.taxEnabled ? `cash ${next.taxRateCash}% · card ${next.taxRateCard}%` : "off"} · service ${next.serviceChargeRate}% · discount ${next.discountPercent}% · parcel ${next.parcelFee}`,
       );
     });
     return { ok: true };

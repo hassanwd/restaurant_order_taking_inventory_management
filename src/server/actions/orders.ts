@@ -397,7 +397,7 @@ export async function settleOrderAction(
         tx,
         user,
         "order.settle",
-        `${order.code} · ${data.method} · ${totals.total.toFixed(2)} (GST ${totals.taxRate}%)`,
+        `${order.code} · ${data.method} · ${totals.total.toFixed(2)}${totals.taxRate > 0 ? ` (GST ${totals.taxRate}%)` : ""}`,
       );
     });
     return { ok: true };
